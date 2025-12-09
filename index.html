@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>튜링 테스트 - 인간 vs AI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 시작 화면 -->
+        <div id="start-screen" class="screen active">
+            <h1>🤖 튜링 테스트 🧑</h1>
+            <p class="subtitle">당신은 인간과 AI를 구분할 수 있을까요?</p>
+
+            <div class="info-box">
+                <h3>게임 방법</h3>
+                <ul>
+                    <li><strong>질문자</strong>: A와 B에게 질문하고 누가 인간인지 맞추기</li>
+                    <li><strong>응답자</strong>: AI와 함께 질문에 답변하기</li>
+                    <li>최대 <strong>10번</strong>의 질문 후 판정!</li>
+                    <li>AI가 인간처럼 대답해서 질문자를 속여보세요!</li>
+                </ul>
+            </div>
+
+            <div class="room-actions">
+                <button id="btn-create-room" class="room-btn create">
+                    <span class="btn-icon">👨‍🏫</span>
+                    <span class="btn-title">학급 방 만들기</span>
+                    <span class="btn-desc">선생님용 - 학급 관리</span>
+                </button>
+                <button id="btn-join-room" class="room-btn join">
+                    <span class="btn-icon">🙋</span>
+                    <span class="btn-title">학급 방 참가</span>
+                    <span class="btn-desc">학생용 - 방 코드로 입장</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 방 생성 화면 (선생님) -->
+        <div id="create-room-screen" class="screen">
+            <h2>👨‍🏫 학급 방 만들기</h2>
+            <div class="room-created-box">
+                <p>학급 방이 생성되었습니다!</p>
+                <div class="room-code-display large">
+                    <span>방 코드</span>
+                    <strong id="created-room-code">----</strong>
+                    <button id="copy-code-btn" class="small-btn">복사</button>
+                </div>
+                <p class="hint-text">이 코드를 학생들에게 공유하세요</p>
+            </div>
+            <button id="enter-teacher-room-btn" class="primary-btn">모니터링 화면으로</button>
+            <button id="back-to-start-btn" class="back-btn">← 뒤로가기</button>
+        </div>
+
+        <!-- 방 참가 화면 (학생) -->
+        <div id="join-room-screen" class="screen">
+            <h2>🙋 학급 방 참가</h2>
+            <p>선생님이 알려준 방 코드를 입력하세요</p>
+            <div class="join-form">
+                <input type="text" id="room-code-input" placeholder="방 코드" maxlength="6">
+                <button id="join-room-btn" class="primary-btn">참가</button>
+            </div>
+            <p id="join-error" class="error-text"></p>
+            <button id="back-to-start-btn-2" class="back-btn">← 뒤로가기</button>
+        </div>
+
+        <!-- 학생 대기실 (매칭 대기) -->
+        <div id="student-waiting-screen" class="screen">
+            <h2>매칭 대기 중...</h2>
+            <div class="waiting-box">
+                <div class="loader"></div>
+                <p id="waiting-message">다른 학생을 기다리는 중...</p>
+                <p class="waiting-hint">짝이 정해지면 자동으로 게임이 시작됩니다</p>
+            </div>
+            <div class="room-info-small">
+                방 코드: <strong id="waiting-room-code">----</strong>
+            </div>
+        </div>
+
+        <!-- 선생님 모니터링 화면 -->
+        <div id="teacher-screen" class="screen">
+            <div class="teacher-header">
+                <h2>👨‍🏫 학급 모니터링</h2>
+                <div class="room-code-display small">
+                    방 코드: <strong id="teacher-room-code">----</strong>
+                    <button id="copy-code-btn-2" class="small-btn">복사</button>
+                </div>
+            </div>
+
+            <div class="stats-container">
+                <div class="stat-box">
+                    <span class="stat-number" id="stat-total">0</span>
+                    <span class="stat-label">총 참가자</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number" id="stat-waiting">0</span>
+                    <span class="stat-label">대기 중</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number" id="stat-playing">0</span>
+                    <span class="stat-label">게임 중</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number" id="stat-finished">0</span>
+                    <span class="stat-label">완료</span>
+                </div>
+            </div>
+
+            <div class="pairs-container">
+                <h3>조별 현황</h3>
+                <div id="pairs-list" class="pairs-list">
+                    <p class="no-pairs">아직 참가한 학생이 없습니다</p>
+                </div>
+            </div>
+
+            <div class="results-summary hidden" id="results-summary">
+                <h3>결과 요약</h3>
+                <div class="result-stats">
+                    <div class="result-stat">
+                        <span class="result-number" id="result-human-win">0</span>
+                        <span class="result-label">인간 승리<br><small>(AI 구분 성공)</small></span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="result-number" id="result-ai-win">0</span>
+                        <span class="result-label">AI 승리<br><small>(튜링테스트 통과)</small></span>
+                    </div>
+                </div>
+            </div>
+
+            <button id="reset-room-btn" class="secondary-btn">방 초기화</button>
+        </div>
+
+        <!-- 역할 배정 알림 화면 -->
+        <div id="role-assigned-screen" class="screen">
+            <div class="role-assigned-box">
+                <h2>역할이 배정되었습니다!</h2>
+                <div id="assigned-role-display" class="assigned-role">
+                    <span class="role-icon-large">❓</span>
+                    <span class="role-name">질문자</span>
+                </div>
+                <p id="role-description" class="role-desc-text"></p>
+                <button id="start-game-btn" class="primary-btn pulse">게임 시작!</button>
+            </div>
+        </div>
+
+        <!-- 채팅 화면 (질문자용) -->
+        <div id="chat-screen" class="screen">
+            <div class="chat-header">
+                <div class="question-counter">
+                    질문 <span id="current-question">0</span> / 10
+                </div>
+                <div class="chat-tabs">
+                    <button class="tab-btn active" data-target="a">대화 상대 A</button>
+                    <button class="tab-btn" data-target="b">대화 상대 B</button>
+                </div>
+            </div>
+
+            <div class="chat-container">
+                <div id="chat-a" class="chat-box active">
+                    <div class="chat-messages" id="messages-a"></div>
+                </div>
+                <div id="chat-b" class="chat-box">
+                    <div class="chat-messages" id="messages-b"></div>
+                </div>
+            </div>
+
+            <div id="questioner-controls" class="input-area">
+                <input type="text" id="question-input" placeholder="질문을 입력하세요...">
+                <button id="send-question-btn" class="send-btn">전송</button>
+            </div>
+
+            <div id="waiting-response" class="waiting-response hidden">
+                <div class="loader small"></div>
+                <span>응답을 기다리는 중...</span>
+            </div>
+
+            <button id="make-decision-btn" class="decision-btn hidden">판정하기</button>
+        </div>
+
+        <!-- 응답자 화면 -->
+        <div id="responder-screen" class="screen">
+            <div class="responder-header">
+                <div class="question-counter">
+                    질문 <span id="responder-question-count">0</span> / 10
+                </div>
+                <div class="your-position">
+                    당신은 <strong id="your-position-label">?</strong> 입니다
+                </div>
+            </div>
+
+            <div class="current-question-box">
+                <p class="question-label">현재 질문:</p>
+                <p id="current-question-text" class="question-text">질문을 기다리는 중...</p>
+            </div>
+
+            <div id="responder-input-area" class="input-area hidden">
+                <input type="text" id="response-input" placeholder="답변을 입력하세요...">
+                <button id="send-response-btn" class="send-btn">전송</button>
+            </div>
+
+            <div id="responder-waiting" class="waiting-message">
+                <div class="loader"></div>
+                <p>질문자의 질문을 기다리는 중...</p>
+            </div>
+
+            <div id="response-sent-message" class="sent-message hidden">
+                <span>✓</span> 답변이 전송되었습니다. 다음 질문을 기다리는 중...
+            </div>
+        </div>
+
+        <!-- 판정 화면 -->
+        <div id="decision-screen" class="screen">
+            <h2>누가 인간일까요?</h2>
+            <p class="decision-subtitle">신중하게 선택하세요!</p>
+
+            <div class="choice-container">
+                <button class="choice-btn" data-choice="a">
+                    <span class="choice-label">A</span>
+                    <span class="choice-text">A가 인간이다</span>
+                </button>
+                <button class="choice-btn" data-choice="b">
+                    <span class="choice-label">B</span>
+                    <span class="choice-text">B가 인간이다</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 결과 화면 -->
+        <div id="result-screen" class="screen">
+            <div id="result-content"></div>
+            <button id="play-again-btn" class="primary-btn">다시 하기</button>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+    <!-- Firebase 설정 -->
+    <script src="firebase-config.js"></script>
+
+    <!-- 게임 로직 -->
+    <script src="game.js"></script>
+</body>
+</html>
