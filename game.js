@@ -233,18 +233,25 @@ class TuringTestGame {
             if (!room) return room;
 
             const students = room.students || {};
-            const studentIds = Object.keys(students);
+            // joinedAt 기준으로 정렬하여 순서 보장
+            const studentIds = Object.keys(students).sort((a, b) => {
+                return (students[a].joinedAt || 0) - (students[b].joinedAt || 0);
+            });
 
             while (studentIds.length >= 2) {
                 const student1 = studentIds.shift();
                 const student2 = studentIds.shift();
 
-                const roles = Math.random() < 0.5
+                // 먼저 들어온 사람과 나중에 들어온 사람 중 랜덤으로 역할 배정
+                // 트랜잭션 내에서 일관성을 위해 pairId 기반 결정
+                const pairId = room.nextPairId || 1;
+                const isFirstQuestioner = pairId % 2 === 0;
+
+                const roles = isFirstQuestioner
                     ? { questioner: student1, responder: student2 }
                     : { questioner: student2, responder: student1 };
 
-                const humanPosition = Math.random() < 0.5 ? 'a' : 'b';
-                const pairId = room.nextPairId || 1;
+                const humanPosition = pairId % 3 === 0 ? 'a' : 'b';
 
                 if (!room.pairs) room.pairs = {};
                 room.pairs[pairId] = {
